@@ -52,7 +52,7 @@ function syntheticPosition(date) {
   const lat = Math.asin(Math.sin(inc) * Math.sin(u));
   const earthRot = (t / 86164) * 2 * Math.PI;
   const lon = Math.atan2(Math.cos(inc) * Math.sin(u), Math.cos(u)) - earthRot;
-  return { lat, lon: ((lon + 3 * Math.PI) % (2 * Math.PI)) - Math.PI, alt: 418, speed: 7.66, source: 'synthetic' };
+  return { lat, lon: wrapPi(lon), alt: 418, speed: 7.66, source: 'synthetic' };
 }
 
 /** Sample the ground track from `minutesBack` to `minutesAhead` around now. */
@@ -63,3 +63,5 @@ export function groundTrack(minutesBack = 45, minutesAhead = 95, stepSec = 30, n
   }
   return pts;
 }
+
+const wrapPi = (a) => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));

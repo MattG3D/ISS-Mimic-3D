@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISS Mimic</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#/">
+          <span class="brand-mark"></span>
+          <span>ISS <b>MIMIC</b></span>
+        </a>
+        <div class="topbar-stats">
+          <div class="pill" id="feed-pill"><span class="dot"></span><span id="feed-label">Connecting</span></div>
+          <div class="pill" id="signal-pill"><span class="dot"></span><span id="signal-label">Signal</span></div>
+          <div class="clock"><span class="clock-label">GMT</span><span id="clock-gmt">--</span></div>
+          <div class="clock"><span class="clock-label">Local</span><span id="clock-local">--</span></div>
+        </div>
+      </header>
+      <nav class="sidenav" id="nav"></nav>
+      <main id="view">
+        <div id="stage"></div>
+        <div id="page"></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

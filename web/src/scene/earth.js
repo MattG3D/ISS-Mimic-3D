@@ -53,7 +53,7 @@ export function createEarth(radius = 1) {
         // Ocean glint
         vec3 viewDir = normalize(cameraPosition - vPosW);
         vec3 h = normalize(normalize(sunDir) + viewDir);
-        float spec = pow(max(dot(n, h), 0.0), 60.0) * texture2D(waterMap, vUv).r * 0.6;
+        float spec = pow(max(dot(n, h), 0.0), 120.0) * texture2D(waterMap, vUv).r * 0.25;
         vec3 col = mix(nightCol, dayCol * (0.25 + 0.95 * max(d, 0.0)) + spec, dayMix);
         // Rim light from atmosphere
         float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);

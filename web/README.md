@@ -1,0 +1,31 @@
+# ISS Mimic 3D (web)
+
+A browser version of the ISS Mimic dashboard built with three.js. It reads the same
+public ISS telemetry the Pi app uses (NASA's ISSLIVE feed on Lightstreamer) and shows it
+on a live 3D station, an orbit globe and per-system pages.
+
+## Run it
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Add `?sim` to the URL to force simulated telemetry (handy offline). If the live feed
+doesn't answer within a few seconds the app switches to simulated data on its own and the
+top bar says so.
+
+`npm run build` writes a static site to `web/dist/` that can be hosted anywhere,
+including GitHub Pages.
+
+## Layout
+
+- `src/telemetry/` – Lightstreamer client, telemetry names (generated from
+  `Pi/database_initialize.py`), system groupings, orbit propagation from CelesTrak TLEs
+- `src/scene/` – shared renderer, procedural ISS with SARJ / BGA / TRRJ joints, Earth
+- `src/pages/` – one module per page
+- `src/ui/` – styles and small widgets (dials, sparklines)
+
+Earth and sky textures are NASA imagery as packaged by
+[three-globe](https://github.com/vasturiano/three-globe) (MIT).

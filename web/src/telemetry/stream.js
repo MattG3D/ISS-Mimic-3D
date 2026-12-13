@@ -134,8 +134,19 @@ class TelemetryStore extends EventTarget {
       set('USGNC_PS_Pointing_LVLH_Att_Quatrn_2', Math.sin(a).toFixed(6));
       set('USGNC_PS_Pointing_LVLH_Att_Quatrn_3', '0');
     };
-    tick();
-    this._simTimer = setInterval(tick, 1000);
+    const walk = new Map();
+    const fillRest = () => {
+      for (const id of ITEMS) {
+        if (this.values.has(id) && !walk.has(id)) continue;
+        const prev = walk.get(id) ?? Math.random() * 100;
+        const next = prev + (Math.random() - 0.5) * 0.8;
+        walk.set(id, next);
+        this._set(id, next.toFixed(2));
+      }
+    };
+    const step = () => { tick(); fillRest(); };
+    step();
+    this._simTimer = setInterval(step, 1000);
   }
 }
 

@@ -61,7 +61,7 @@ function radiatorTexture() {
   const g = c.getContext('2d');
   g.fillStyle = '#e9ecef';
   g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = 'rgba(120,130,140,0.35)';
+  g.strokeStyle = 'rgba(150,160,170,0.18)';
   for (let y = 0; y < c.height; y += 32) {
     g.beginPath();
     g.moveTo(0, y);
@@ -85,11 +85,12 @@ export function createISS() {
     gold: new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: 0.9, roughness: 0.3 }),
     cells: new THREE.MeshStandardMaterial({
       map: solarCellTexture(),
-      metalness: 0.55,
-      roughness: 0.28,
+      color: 0xa9c0ff,
+      metalness: 0.35,
+      roughness: 0.38,
       side: THREE.DoubleSide,
-      emissive: 0x0a1840,
-      emissiveIntensity: 0.25,
+      emissive: 0x1c3f9a,
+      emissiveIntensity: 0.4,
     }),
     radiator: new THREE.MeshStandardMaterial({ map: radiatorTexture(), metalness: 0.05, roughness: 0.8, side: THREE.DoubleSide }),
     joint: new THREE.MeshStandardMaterial({ color: 0x39d0ff, emissive: 0x1a9fe0, emissiveIntensity: 1.2, metalness: 0.3, roughness: 0.4 }),
