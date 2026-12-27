@@ -99,7 +99,7 @@ export const VIEWS = {
     system: 'eclss',
     title: 'Life Support',
     kicker: 'Air, water and pressure',
-    shot: { pos: [38, -2, 30], target: [-1, -5, 1] },
+    shot: { pos: [20, 2, 46], target: [0, -5, 2] },
     headline: () => [
       ['Cabin', num(t('LAB_PCA_Cabin_Pressure'), 0), 'mmHg'],
       ['ppO₂', num(t('LAB_MCA_ppO2'), 0), 'mmHg'],
