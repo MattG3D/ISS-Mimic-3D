@@ -127,6 +127,17 @@ class TelemetryStore extends EventTarget {
       set('loopb_temp', (3.9 + 0.3 * Math.cos(t / 60)).toFixed(2));
       set('loopa_flowrate', (4100 + 50 * Math.sin(t / 10)).toFixed(0));
       set('loopb_flowrate', (4050 + 50 * Math.cos(t / 10)).toFixed(0));
+      // Canadarm2 in a relaxed parked pose that slowly flexes; MT parked mid-truss.
+      const pose = { SR: 0, SY: -20, SP: 30, EP: -110, WP: 60, WY: 0, WR: 0 };
+      for (const [j, v] of Object.entries(pose)) set(`SSRMS ${j} Measured Joint Position`, (v + 8 * Math.sin(t / 25 + v)).toFixed(2));
+      set('MSS MT Position Float', '0');
+      set('sgant_elevation', (60 + 25 * Math.sin(t / 50)).toFixed(1));
+      set('sgant_xel', (20 * Math.sin(t / 35)).toFixed(1));
+      set('kuband_transmit', '1');
+      ['USGNC_CMG1_Current_Wheel_Speed', 'USGNC_CMG2_Current_Wheel_Speed', 'USGNC_CMG3_Current_Wheel_Speed', 'USGNC_CMG4_Current_Wheel_Speed'].forEach((n) =>
+        set(n, (6600 + 4 * Math.sin(t)).toFixed(0))
+      );
+      set('russian_mode', '6');
       // Attitude: hold LVLH with a small drift.
       const a = 0.01 * Math.sin(t / 100);
       set('USGNC_PS_Pointing_LVLH_Att_Quatrn_0', Math.cos(a).toFixed(6));

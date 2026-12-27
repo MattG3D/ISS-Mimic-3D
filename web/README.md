@@ -24,7 +24,8 @@ including GitHub Pages.
 - `src/telemetry/` – Lightstreamer client, telemetry names (generated from
   `Pi/database_initialize.py`), system groupings, orbit propagation from CelesTrak TLEs
 - `src/scene/` – shared renderer, procedural ISS with SARJ / BGA / TRRJ joints, Earth
-- `src/pages/` – one module per page
+- `src/views.js` – every station page as a camera shot, the readouts pinned to hardware, and a headline
+- `src/pages/` – the station view (shared 3D world + data drawer) and the orbit globe
 - `src/ui/` – styles and small widgets (dials, sparklines)
 
 Earth and sky textures are NASA imagery as packaged by

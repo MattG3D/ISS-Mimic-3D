@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createEarth, sunDirection, latLonToVector } from '../scene/earth.js';
 import { starfield } from '../scene/stage.js';
 import { loadTLE, issPosition, groundTrack } from '../telemetry/orbit.js';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { h, fmt } from '../ui/widgets.js';
 
 const R = 10; // Earth radius in scene units
@@ -23,6 +24,10 @@ export function mount({ stage, page }) {
   const halo = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.32, 48), new THREE.MeshBasicMaterial({ color: 0xffb547, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
   marker.add(halo);
   scene.add(marker);
+  const tagEl = h(`<div class="tag3d"><div class="tag3d-card"><div class="tag3d-title">ISS</div><div class="tag3d-row"><span>Alt</span><b class="t-alt">—</b><i>km</i></div></div><div class="tag3d-stem"></div><div class="tag3d-dot"></div></div>`);
+  const tag = new CSS2DObject(tagEl);
+  tag.center.set(0, 1);
+  marker.add(tag);
 
   // Ground-track line, past dim, future bright
   const trackGeom = new THREE.BufferGeometry();
@@ -39,7 +44,7 @@ export function mount({ stage, page }) {
     const pts = groundTrack(45, 95, 30);
     const pos = [];
     const col = [];
-    const past = new THREE.Color(0x3a5a80);
+    const past = new THREE.Color(0x5a7aa0);
     const future = new THREE.Color(0x39d0ff);
     for (const p of pts) {
       const v = toVec(p);
@@ -80,25 +85,22 @@ export function mount({ stage, page }) {
     },
   });
   stage.controls.autoRotate = false;
+  stage.flight = null;
   stage.controls.minDistance = 12;
   stage.controls.maxDistance = 80;
 
   const hud = h(`
-    <div class="hud left">
-      <div class="glass">
-        <div class="panel-title">Orbit <span class="tag" id="or-src">—</span></div>
-        <div class="joint-grid">
-          <div class="metric"><span class="l">Latitude</span><span class="v" id="or-lat">—</span><span class="u">°</span></div>
-          <div class="metric"><span class="l">Longitude</span><span class="v" id="or-lon">—</span><span class="u">°</span></div>
-          <div class="metric"><span class="l">Altitude</span><span class="v" id="or-alt">—</span><span class="u">km</span></div>
-          <div class="metric"><span class="l">Speed</span><span class="v" id="or-spd">—</span><span class="u">km/h</span></div>
-        </div>
+    <section class="headline">
+      <div class="kicker">Orbit · <span id="or-src">—</span></div>
+      <h1>Ground track</h1>
+      <div class="headline-stats">
+        <div class="stat"><span class="l">Latitude</span><span class="v"><b id="or-lat">—</b><small>°</small></span></div>
+        <div class="stat"><span class="l">Longitude</span><span class="v"><b id="or-lon">—</b><small>°</small></span></div>
+        <div class="stat"><span class="l">Altitude</span><span class="v"><b id="or-alt">—</b><small>km</small></span></div>
+        <div class="stat"><span class="l">Speed</span><span class="v"><b id="or-spd">—</b><small>km/h</small></span></div>
       </div>
-      <div class="glass legend">
-        <div><span style="color:#39d0ff">━━</span> next 95 min</div>
-        <div><span style="color:#3a5a80">━━</span> last 45 min</div>
-      </div>
-    </div>`);
+      <div class="legend"><span style="color:#39d0ff">━━</span> next 95 min &nbsp; <span style="color:#5a7aa0">━━</span> last 45 min</div>
+    </section>`);
   page.append(hud);
 
   const deg = (r) => (r * 180) / Math.PI;
@@ -108,10 +110,11 @@ export function mount({ stage, page }) {
     $('#or-lon').textContent = fmt(deg(current.lon), 2);
     $('#or-alt').textContent = fmt(current.alt, 0);
     $('#or-spd').textContent = Math.round(current.speed * 3600).toLocaleString();
-    $('#or-src').textContent = current.source === 'tle' ? 'TLE' : 'ESTIMATE';
+    $('#or-src').textContent = current.source === 'tle' ? 'CelesTrak TLE' : 'estimated';
+    tagEl.querySelector('.t-alt').textContent = fmt(current.alt, 0);
   };
   tick();
   const t1 = setInterval(tick, 1000);
   const t2 = setInterval(() => { sync(); rebuildTrack(); }, 60000);
-  return () => { clearInterval(t1); clearInterval(t2); };
+  return () => { clearInterval(t1); clearInterval(t2); marker.remove(tag); };
 }
