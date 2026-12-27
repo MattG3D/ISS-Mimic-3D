@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /**
  * Procedural ISS with the moving joints the physical Mimic drives (2 SARJs,
@@ -231,20 +233,25 @@ export function createISS() {
     const housing = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.4, 24), mats.gold);
     housing.position.y = -w.side * 0.5;
     bga.add(housing);
+    // Simple wing, swapped for the printed wing once the detailed model loads.
+    const simple = new THREE.Group();
+    simple.name = 'simpleWing';
+    bga.add(simple);
     const box = new THREE.Mesh(new THREE.BoxGeometry(WING_WIDTH, 0.7, 0.9), mats.box); // blanket box
     box.position.y = w.side * 0.4;
-    bga.add(box);
+    simple.add(box);
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, WING_LENGTH, 6), mats.truss);
     mast.position.y = w.side * (WING_LENGTH / 2);
-    bga.add(mast);
+    simple.add(mast);
     for (const half of [-1, 1]) {
       const blanket = new THREE.Mesh(new THREE.PlaneGeometry(WING_WIDTH / 2 - 0.35, WING_LENGTH - 1), mats.cells);
       blanket.position.set(half * (WING_WIDTH / 4 + 0.18), w.side * (WING_LENGTH / 2 + 0.5), 0);
-      bga.add(blanket);
+      simple.add(blanket);
     }
     const tip = new THREE.Mesh(new THREE.BoxGeometry(WING_WIDTH, 0.5, 0.7), mats.box);
     tip.position.y = w.side * WING_LENGTH;
-    bga.add(tip);
+    simple.add(tip);
+    bga.userData.side = w.side;
     anchor(`wing_${w.id}`, bga, 0, w.side * WING_LENGTH, 0);
 
     // Photovoltaic radiator (PVR) beside each pair, fixed to the outboard truss.
@@ -305,9 +312,13 @@ export function createISS() {
     if (axis === 'y') mesh.rotation.set(0, 0, 0);
     return mesh;
   };
+  // Simple modules, hidden once the detailed print-part model loads.
+  const modules = new THREE.Group();
+  modules.name = 'simpleModules';
+  root.add(modules);
   const place = (mesh, x, y, z) => {
     mesh.position.set(x, y, z);
-    root.add(mesh);
+    modules.add(mesh);
     return mesh;
   };
   const ringBands = (mesh, r, len, count, axis = 'z') => {
@@ -319,7 +330,7 @@ export function createISS() {
         band.rotation.y = Math.PI / 2;
         band.position.set(mesh.position.x + t, mesh.position.y, mesh.position.z);
       }
-      root.add(band);
+      modules.add(band);
     }
   };
 
@@ -351,7 +362,7 @@ export function createISS() {
   const quest = place(along('x', cyl(2.0, 5.2)), 5.6, Y, 6.2); // Quest airlock
   const crewlock = place(along('x', cyl(1.6, 2.6)), 9.4, Y, 6.2);
   ringBands(crewlock, 1.6, 2.6, 1, 'x');
-  anchor('airlock', root, 9.4, Y - 1.8, 7.6);
+  anchor('airlock', root, 7, Y - 2, 7.4);
   place(along('y', cyl(2.1, 4.2)), 0, Y - 4.1, 6.2).rotation.set(0, 0, 0); // PMM / Leonardo nadir... simplified
   // Z1 truss + CMGs + SGANT dish on top of Node 1
   const z1 = place(new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 4.4), mats.box), 0, TRUSS / 2 + 1.6, 2.5);
@@ -468,5 +479,60 @@ export function createISS() {
     }
   }
 
-  return { root, setJoints, anchors, materials: mats };
+  /**
+   * Swap in the station assembled from the repo's print parts (web/tools/build_model.py).
+   * Joints and anchors stay the same; only the module and wing meshes change.
+   */
+  async function loadDetailed(url = 'models/iss.glb') {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+    gltf.scene.updateMatrixWorld(true);
+    // gltfpack may wrap a mesh in a named node, so take the first mesh under the name.
+    const byName = (n) => {
+      let found = null;
+      gltf.scene.getObjectByName(n)?.traverse((o) => { if (!found && o.isMesh) found = o; });
+      return found;
+    };
+    const usMat = new THREE.MeshStandardMaterial({ color: 0xeeeee8, metalness: 0.12, roughness: 0.62 });
+    const rsMat = new THREE.MeshStandardMaterial({ color: 0xdcd8c8, metalness: 0.15, roughness: 0.6 });
+    const detail = new THREE.Group();
+    detail.name = 'detailedModules';
+    for (const [name, mat] of [['modules_us', usMat], ['modules_rs', rsMat]]) {
+      const mesh = byName(name);
+      if (!mesh) continue;
+      if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
+      mesh.material = mat;
+      mesh.castShadow = mesh.receiveShadow = true;
+    }
+    // Keep the glTF hierarchy intact (gltfpack stores dequantisation in node transforms).
+    detail.add(gltf.scene);
+    root.add(detail);
+    modules.visible = false;
+
+    const blanket = byName('solar_wing');
+    const frame = byName('solar_wing_frame');
+    if (blanket && frame) {
+      for (const m of [blanket, frame]) if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+      blanket.material = mats.cells;
+      frame.material = mats.truss;
+      for (const bga of Object.values(betas)) {
+        const side = bga.userData.side;
+        const wing = new THREE.Group();
+        for (const part of [blanket, frame]) {
+          const copy = part.clone();
+          copy.matrixAutoUpdate = false;
+          copy.matrix.copy(part.matrixWorld); // bake any parent transform from the glTF
+          wing.add(copy);
+        }
+        // Print frame: root at x=0 running +x, width on y. Turn it out along the BGA's y.
+        wing.rotation.z = side * Math.PI / 2;
+        wing.position.y = side * 0.3;
+        wing.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+        bga.add(wing);
+        bga.getObjectByName('simpleWing').visible = false;
+      }
+      blanket.visible = frame.visible = false; // templates only
+    }
+  }
+
+  return { root, setJoints, anchors, materials: mats, loadDetailed };
 }

@@ -9,6 +9,7 @@ const stageEl = document.getElementById('stage');
 const pageEl = document.getElementById('page');
 const dockEl = document.getElementById('dock');
 const stage = new Stage(stageEl);
+if (new URLSearchParams(location.search).has('debug')) window.mimic = { stage };
 
 const DOCK = [
   ['', 'ISS'],

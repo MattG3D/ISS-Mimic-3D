@@ -30,3 +30,19 @@ including GitHub Pages.
 
 Earth and sky textures are NASA imagery as packaged by
 [three-globe](https://github.com/vasturiano/three-globe) (MIT).
+
+## Station model
+
+`public/models/iss.glb` is built from the print parts in `3D_Printing/`. Each part
+is in its own print orientation, so `tools/build_model.py` places them by hand in the
+viewer's frame (+X starboard, +Y zenith, +Z aft, metres at 1:100 of the print), decimates
+them, and splits out one solar wing that the viewer clones onto all eight beta gimbals.
+To rebuild it:
+
+```bash
+pip install trimesh fast-simplification numpy scipy networkx pillow
+npm run model   # runs the script, then gltfpack (meshopt) -> public/models/iss.glb
+```
+
+The truss, radiators, joints and Canadarm2 are still drawn in code (`src/scene/iss.js`),
+and so is a simple fallback station that shows if the glTF can't load.

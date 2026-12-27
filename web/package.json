@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "model": "python tools/build_model.py && gltfpack -i tools/iss-raw.glb -o public/models/iss.glb -cc -kn"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

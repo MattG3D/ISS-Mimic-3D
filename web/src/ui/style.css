@@ -75,8 +75,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tag3d { position: relative; pointer-events: none; }
 .tag3d > * { animation: tagIn 700ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(400ms + var(--delay, 0ms)); }
 .tag3d-dot { position: absolute; left: -4px; bottom: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(95, 216, 255, 0.25), 0 0 14px var(--accent); }
-.tag3d-stem { position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; border-left: 1px solid rgba(95, 216, 255, 0.7); transform: skewX(40deg); transform-origin: bottom left; }
-.tag3d-card { position: relative; margin-left: 24px; margin-bottom: 30px; padding: 7px 10px 6px; min-width: 96px; background: rgba(5, 10, 20, 0.62); border: 1px solid rgba(95, 216, 255, 0.28); border-radius: 8px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tag3d-stem { position: absolute; left: 0; bottom: 0; width: 30px; height: calc(30px + var(--lift, 0px)); transition: height 300ms ease; border-left: 1px solid rgba(95, 216, 255, 0.7); }
+.tag3d-card { position: relative; margin-left: -1px; border-bottom-left-radius: 0; margin-bottom: 30px; translate: 0 calc(-1 * var(--lift, 0px)); transition: translate 300ms ease; padding: 7px 10px 6px; min-width: 96px; background: rgba(5, 10, 20, 0.62); border: 1px solid rgba(95, 216, 255, 0.28); border-radius: 8px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .tag3d-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; white-space: nowrap; }
 .tag3d-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
 .tag3d-row span { color: var(--muted); font-size: 10px; }

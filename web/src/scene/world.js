@@ -77,6 +77,7 @@ export function createWorld() {
 
   const iss = createISS();
   scene.add(iss.root);
+  iss.loadDetailed().catch((err) => console.warn('Detailed model unavailable, using simple one', err));
 
   const earth = createEarth(2200);
   earth.group.position.set(0, -2200 - 420, 0);
@@ -120,9 +121,42 @@ export function createWorld() {
     }
   }
 
+  /**
+   * Keep pinned labels from covering each other: lift a card (and lengthen its
+   * stem) until its box is clear of the cards already placed. Cards nearer the
+   * bottom of the screen are placed first so stems stay short where possible.
+   */
+  function declutter() {
+    const items = labelObjs
+      .filter((o) => o.element.style.display !== 'none')
+      .map((o) => {
+        const card = o.element.querySelector('.tag3d-card');
+        const lift = o.userData.lift ?? 0;
+        const r = card.getBoundingClientRect();
+        return { o, card, box: { left: r.left, right: r.right, top: r.top + lift, bottom: r.bottom + lift } };
+      })
+      .sort((a, b) => b.box.bottom - a.box.bottom);
+    const placed = [];
+    const pad = 6;
+    for (const it of items) {
+      let lift = 0;
+      const hits = (l) => placed.some((p) => it.box.left < p.right + pad && it.box.right > p.left - pad && it.box.top - l < p.bottom + pad && it.box.bottom - l > p.top - pad);
+      while (hits(lift) && lift < 320) lift += 8;
+      it.o.userData.lift = lift;
+      it.o.element.style.setProperty('--lift', `${lift}px`);
+      placed.push({ left: it.box.left, right: it.box.right, top: it.box.top - lift, bottom: it.box.bottom - lift });
+    }
+  }
+  let sinceDeclutter = 0;
+
   // --- Animation ---------------------------------------------------------------
   const shown = {};
   function onFrame(dt) {
+    sinceDeclutter += dt;
+    if (sinceDeclutter > 0.2 && labelObjs.length) {
+      sinceDeclutter = 0;
+      declutter();
+    }
     const k = 1 - Math.exp(-dt * 2.5);
     for (const [key, src] of Object.entries(JOINT_SOURCES)) {
       const target = telemetry.get(src);
